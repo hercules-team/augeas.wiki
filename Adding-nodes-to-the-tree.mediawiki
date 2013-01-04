@@ -1,0 +1,49 @@
+When you need to add a new node to the tree, you need to know two things:
+# where the new node should go 
+# what its label should be
+
+Before we get into examples, lets define a variable to cut down on typing:
+
+<pre>
+  defvar hosts /files/etc/hosts
+</pre>
+
+The primary means of adding a node is by inserting it:
+
+<pre>
+  ins alias before $hosts/1/alias[1]
+</pre>
+will insert an alias node before all the other aliases for <tt>$hosts/1</tt> &mdash; that entry will now be <tt>$hosts/1/alias[1]</tt>.
+
+For nodes whose children are numbered sequentially (like the children of <tt>$hosts</tt>), you need to invent a new label for the new child. You can either try to find out how many children <tt>$hosts</tt> actually has, and then use the next number in the sequence. A much simpler way to generate a new unique numbered label is to use numbers that start with <tt>0</tt>; since Augeas treats labels as strings, <tt>01</tt> and <tt>1</tt> are different, and since it will never use such a label, it's guaranteed to be unique:
+
+<pre>
+  ins 01 before $hosts/2
+  ins 02 after $hosts/01
+</pre>
+will put two new entries between <tt>$hosts/1</tt> and <tt>$hosts/2</tt>.
+
+== Shortcuts for appending ==
+
+The <tt>ins</tt> command gives you full control over where the new node goes; it's fairly common though that you just want to append a node somewhere in the tree, and writing all those <tt>ins</tt> commands followed by <tt>set</tt> to assign a value to the node can become tedious. As a simplification, <tt>set</tt> will create new nodes if it is asked to set a non-existant node.
+
+The command
+<pre>
+  set $hosts/03/ipaddr 192.168.0.1
+</pre>
+will append a new entry <tt>03</tt> to the children of <tt>$hosts</tt> and create an <tt>ipaddr</tt> node &mdash; that means that you can use set to create several nodes at once.
+
+You can use a special trick to append to a list of nodes that all have the same name, for example to append a new alias to an entry in <tt>/etc/hosts</tt>:
+<pre>
+  set $hosts/1/alias[last()+1] myhost.example.com
+</pre>
+The predicate <tt>[last()+1]</tt> forces <tt>set</tt> to create a new node. Of course, after the node is created, it is now reachable as <tt>$hosts/1/alias[last()]</tt>. It's important to remember that creating nodes with <tt>set</tt> can only work if the labels for all the nodes that need to be created are known explicitly. In particular, you can't add a new host entry using something like <tt>set $hosts/*[last()+1]/ipaddr 192.168.0.1</tt> &mdash; there's no way for Augeas to know what the new node for <tt>*[last()+1]</tt> should be called.
+
+== Append and store in a variable ==
+
+Sometimes, it is convenient to store a newly created node in a variable. You can use <tt>defnode</tt> for that:
+
+<pre>
+  defnode myalias $hosts/1/alias[last()+1] myhost.example.com
+</pre>
+This command will do a <tt>set $hosts/1/alias[last()+1] myhost.example.com</tt> and store the resulting node in the variable <tt>myalias</tt>. The <tt>defnode</tt> command is very useful when you add a node that you need to modify further, e.g. by adding children to it.

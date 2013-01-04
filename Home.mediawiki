@@ -1,0 +1,43 @@
+* [[Project Ideas]]
+* List of [[Special:Allpages|all pages]]
+
+
+
+== Using Augeas ==
+
+* [[Path expressions]]
+* [[Tracking down errors]]
+* [[Loading specific files]]
+* [[Change how files are saved]]
+* [[Adding nodes to the tree]]
+
+== Lens Development ==
+
+* [[Creating a lens step by step]] from top to bottom
+* [[Create a lens from bottom to top]] (just another example)
+* [[Ambiguities or what do those error messages from the typechecker mean]]
+* [[Dealing with comments]]
+* [[Common patterns]] for lens development
+* [[Generic modules]] to include in new lenses
+* [[Documenting your modules]]
+* [[Debugging tips]]
+* [[Code maintenance]]
+
+== OS Integration ==
+* [https://wiki.ubuntu.com/UbuntuCentralizedServiceAdministrator/Augeas Lenses work on Ubuntu]
+* [[Augeas on Debian]]
+* [[Augeas on Solaris]]
+
+
+== Work in progress ==
+
+* [[Named blocks standardization]]
+
+
+== MediaWiki help ==
+
+Consult the [http://meta.wikipedia.org/wiki/MediaWiki_User%27s_Guide User's Guide] for information on using the wiki software.
+
+* [http://www.mediawiki.org/wiki/Help:Configuration_settings Configuration settings list]
+* [http://www.mediawiki.org/wiki/Help:FAQ MediaWiki FAQ]
+* [http://mail.wikipedia.org/mailman/listinfo/mediawiki-announce MediaWiki release mailing list]

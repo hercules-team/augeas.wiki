@@ -1,0 +1,31 @@
+== Availability ==
+Augeas is available on Solaris from [http://www.opencsw.org OpenCSW] as [http://www.opencsw.org/packages/augeas CSW package] for Solaris 8/9/10 for both Sparc and x86.
+
+==Overall Status==
+
+{| class="wikitable" border="1"
+|-
+! File
+! Lense
+! Status
+|-
+| /etc/system
+|
+| TBD
+|-
+| /etc/path_to_inst
+|
+| TBD
+|-
+| /etc/name_to_major
+|
+| TBD
+|-
+| /kernel/drv/*.conf
+| 
+| TBD
+|-
+| libdevinfo
+| (library lense)
+| TBD
+|}

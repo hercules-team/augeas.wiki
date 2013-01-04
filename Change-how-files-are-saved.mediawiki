@@ -1,0 +1,14 @@
+It is possible to change how files are saved either by passing certain flags to <tt>aug_init</tt>, or by setting the node <tt>/augeas/save</tt> prior to calling <code>aug_save</code>. The possible values for <tt>/augeas/save</tt> are listed in <tt>/augeas/version/save</tt> and are
+
+; overwrite
+: overwrite files in place (this is the default)
+; backup
+: replace the original file with the new file, save a copy of the original file by adding the extension <tt>.augsave</tt>. If the file that Augeas is reading is actually a symlink, the backup will be put next to the target of the symlink.
+; newfile
+: save changes next to the original file in a file with extension <tt>.augnew</tt>
+; noop
+: do not make any changes in the file system. Go through the motions of saving, and in particular, report what files will need to be written out in <tt>/augeas/events/saved</tt>
+
+== Finding out what files were modified ==
+
+Augeas lists which files were saved in <tt>/augeas/events/saved</tt>; there is one such entry for each file that was saved. The values of those nodes are the paths in the Augeas tree. For example, if the file <tt>/etc/hosts</tt> was changed in the file system, there will be one node <tt>/augeas/events/saved</tt> with value <tt>/files/etc/hosts</tt>

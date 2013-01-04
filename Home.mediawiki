@@ -15,7 +15,7 @@
 
 * [[Creating a lens step by step]] from top to bottom
 * [[Create a lens from bottom to top]] (just another example)
-* [[Ambiguities or what do those error messages from the typechecker mean]]
+* [[Ambiguities or what do those error messages from the typechecker mean ?]]
 * [[Dealing with comments]]
 * [[Common patterns]] for lens development
 * [[Generic modules]] to include in new lenses

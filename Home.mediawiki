@@ -1,5 +1,5 @@
 * [[Project Ideas]]
-* List of [[Special:Allpages|all pages]]
+* List of [[_pages|all pages]]
 
 
 

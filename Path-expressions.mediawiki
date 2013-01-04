@@ -1,0 +1,213 @@
+= Path Expressions =
+
+The Augeas tree consists of nodes with a string label and a string value, where several siblings can have the same label; for example, there are multiple nodes <code>/files/etc/ssh/sshd_config/AcceptEnv</code>. Normal paths, like paths in a file system, are therefore not enough to specify which node exactly is meant when a node is to be deleted or have its value changed. Additionally, it is often necessary to find nodes based on complex criteria, for example to find the IP address of the host with alias <code>myhost.example.com</code> in <code>/etc/hosts</code>.
+
+Augeas addresses these needs by providing ''path expressions'', a notation for entries on the tree modeled closely on [http://www.w3.org/TR/xpath XPath]; if you're familiar with XPath, Augeas' path expressions will be a snap to learn. If not, you can rely on the many XPath tutorials on the web in addition to this page. 
+
+== Path Expressions by Example ==
+
+It is strongly recommended that you follow these examples along in <code>augtool</code>. For each of them, type <code>match "EXPR"</code> at the prompt &mdash; note that you have to enclose the expression in double quotes if it contains spaces.
+
+The simplest path expression looks like a path in a file system. For example, <code>/files/etc/hosts/1/alias</code> &mdash; though it might match multiple nodes. If the first entry in <code>/etc/hosts</code> has three aliases, the path expression will match those three nodes.
+
+=== Positions ===
+
+To pick the second of those aliases, we can add a ''predicate'' enclosed in brackets: <code>/files/etc/hosts/1/alias[2]</code>. To evaluate this expression, first all nodes matching the expression without the predicate are collected into a set (a ''node set''). Then the predicate is applied to each of them in turn, and a new node set is constructed from the nodes for which the predicate is true.
+
+Each node in a node set has a ''position'', starting at 1, and the predicate <code>[N]</code> is short for <code>[position() = N]</code>. The position of the last node in a node set is <code>last()</code> so that the predicate <code>[position() = last()</code> or <code>[last()]</code> for short will match the last node in a node set.
+
+The last-but-one node in a node set can be matched with <code>[last() - 1]</code>; predicates can also contain comparisons with <code>&lt;</code> etc. so that <code>[position() < last()]</code> will match all but the last node in a node set.
+
+Putting this together, we can get various aliases for a host with
+
+  /files/etc/hosts/1/alias[last()]
+  /files/etc/hosts/1/alias[last() - 1]
+  /files/etc/hosts/1/alias[position() < last()]
+  /files/etc/hosts/1/alias[position() > 1]
+
+=== Node Tests ===
+
+A predicate with just a node set is true if there is at least one node in the node set, so that 
+  /files/etc/hosts/*[alias]
+will match all host entries with at least one alias. To check for entries with more than five aliases, the <code>count()</code> function can be used:
+  /files/etc/hosts/*[count(alias) > 5]
+
+Predicates can not only be used on the last step in a path expression, but also on intermediate steps. For example, to get the penultimate alias of the host with IP address <code>127.0.0.1</code>:
+  /files/etc/hosts/*[ipaddr = "127.0.0.1"]/alias[ last() - 1 ]
+
+=== Related Nodes ===
+
+What if we are not interested in the alias of a host itself, but the IP address of the host with alias <code>myhost.example.com</code> ? We can get that with 
+
+  /files/etc/hosts/*/ipaddr[../alias = 'myhost.example.com']
+
+The expression inside the predicate <code>../alias = 'myhost.example.com'</code> is evaluated by first constructing the node set <code>../alias</code> which contains all the siblings of the current node with label <code>alias</code>. The predicate is true if there is at least one node in that node set with value <code>myhost.example.com</code>.
+
+Multiple comparisons can be combined with <code>and</code> and <code>or</code>, so that the IP address of the host that has an alias or a canonical name of <code>myhost.example.com</code> is
+
+  /files/etc/hosts/*/ipaddr[../alias = 'myhost.example.com' or ../canonical = 'myhost.example.com']
+
+=== Axes ===
+
+There are different directions in which we can continue a search in the tree from any given node. In XPath speak, these directions are called ''axes''. The notation <code>..</code> is short for the ''parent'' axis. Similarly, the notation <code>alias</code> looks for a child of the current node with label <code>alias</code>, i.e. searches along the ''child'' axis.
+
+You can think of an axis as a set of nodes, which gets filtered by the labels of the nodes in the set &mdash; to find the child <code>alias</code>, first construct a node set with all children of the current node, and then keep only the ones with label <code>alias</code>. The full syntax for searching along a specific axis is <code>AXIS::NAME</code> where AXIS is one of the following:
+; <code>self</code>
+: only the current node
+; <code>child</code>
+: the children of the current node
+; <code>descendant</code>
+: any descendant of the current node, i.e. all the nodes in the subtree rooted at the current node
+; <code>descendant-or-self</code>
+: like descendant, but also includes the current node
+; <code>parent</code>
+: the parent of the current node
+; <code>ancestor</code>
+: the parent, the parent's parent etc. of the current node, all the way up to the root of the tree
+; <code>root</code>
+: the root of the tree
+; <code>following-sibling</code>
+: the siblings that come after the context node (since version 0.5.3)
+; <code>preceding-sibling</code>
+: the siblings that come before the context node, in reverse order (since version 0.5.3)
+
+The <code>NAME</code> can either be a specific node label, like <code>alias</code>, or the wildcard <code>*</code>, which matches any node on the axis, no matter what their label.
+
+Since writing the full <code>AXIS::NAME</code> notation for each step in a path is very unwieldy, there are some useful abbreviations for commonly used combinations of axis and name. First off, a name by itself, like <code>alias</code> is short for <code>child::alias</code>. The single dot <code>.</code> and double dots <code>..</code> are short for <code>self::*</code> and <code>parent::*</code>.
+
+Searching over a whole subtree is very useful, and can be done with <code>//</code> which is short for <code>descendant-or-self::*</code>, so that the expression
+
+  /augeas//error
+
+will match any node with label <code>error</code> anywhere in the subtree starting at <code>/augeas</code>.
+
+=== Multiple Predicates ===
+
+Multiple predicates are evaluated by filtering node sets successively:
+
+ /files/etc/pam.d/*/*[module = 'system-auth'][type = 'account']
+
+This becomes clearer when we select the name of the last service in <code>/etc/services</code> on port 22:
+  /files/etc/services/service-name[port = '22'][last()]
+This is evaluated by first finding all <code>service-name</code> nodes with a child <code>port</code> whose value is 22 and then taking the last such <code>service-name</code> node. This is very different from
+  /files/etc/services/service-name[last()][port = '22']
+
+You can also match on the value of the current node. The next example picks all nodes <code>/files/etc/ntp.conf/server</code> whose value is <code>192.168.0.1</code>
+  /files/etc/ntp.conf/server[. = '192.168.0.1']
+
+=== Tips &amp; Tricks ===
+
+Some useful expressions, in no particular order:
+
+  /augeas//error
+any <code>error</code> node in the <code>/augeas</code> subtree. Useful for checking quickly if anything went wrong.
+
+  /files/etc/hosts/*/ipaddr[count(../alias) = 0]
+match nodes that '''do not''' have an <code>alias</code> sibling
+
+  /files/etc/hosts/*[label() != '#comment']
+match nodes that are not comments
+
+  /files/etc/sysctl.conf/#comment[following-sibling::*[1][self::kernel.sysrq]]
+match the comment just before the <code>kernel.sysrq</code> entry in <code>/etc/sysctl.conf</code>
+
+  /files/etc/fstab/*[count(opt[. = "noexec"]) = 0]
+finds all entries in <tt>/etc/fstab</tt> that do not have a <tt>noexec</tt> option. The interesting bit is the argument to <tt>count</tt>: a set of all the <tt>opt</tt> children of the current entry whose value is <tt>noexec</tt>. As written above, this will also list comment nodes; they can be filtered with an additional <tt>[label() != '#comment']</tt> predicate.
+
+  /files/etc/hosts/*[ipaddr =~ regexp("192\..*")]
+finds all entries in <tt>/etc/hosts</tt> whose IP address starts with <tt>192.</tt>
+
+== Detailed Specification ==
+
+=== Types ===
+
+The language for path expressions is statically typed. The type system is very simple, and consists of only a few basic types:
+
+{| class='simple-table' border='1'
+! boolean
+| a boolean value; the result of comparisons like '=' and '!=' are boolean values
+|-
+! number
+| an integer
+|-
+! string
+| string literals can be enclosed either in single or double quotes
+|-
+! regexp
+| a regular expression, returned by the <tt>regexp</tt> function. Can be used with the <tt>=~</tt> operator for matching
+|-
+! nodeset
+| a set of nodes in the tree
+|}
+Types are checked when a path expression is compiled, and type errors immediately stop whatever operation was using the path expression.
+
+=== Formal Grammar ===
+
+The formal grammar for path expressions (in EBNF notation) is:
+
+ Expr ::= OrExpr
+ OrExpr ::= AndExpr ('or' AndExpr)*
+ AndExpr ::= EqualityExpr ('and' EqualityExpr)*
+ EqualityExpr ::= RelationalExpr (EqualityOp RelationalExpr)? | ReMatchExpr
+ EqualityOp ::= "=" | "!="
+ ReMatchExpr ::= RelationalExpr "=~" RelationalExpr
+ RelationalExpr ::= AdditiveExpr (RelationalOp AdditiveExpr)?
+ RelationalOp ::= ">" | "<" | ">=" | "<="
+ AdditiveExpr ::= MultiplicativeExpr (AdditiveOp MultiplicativeExpr)*
+ AdditiveOp   ::= '+' | '-'
+ MultiplicativeExpr ::= PathExpr ('*' PathExpr)*
+ 
+ PathExpr ::= LocationPath | PrimaryExpr
+ PrimaryExpr ::= Literal
+               | Number
+               | FunctionCall
+               | '(' Expr ')'
+ FunctionCall ::= Name '(' ( Expr ( ',' Expr )* )? ')'
+ Literal ::= '"' /[^"]* / '"' | "'" /[^']* / "'"
+ Number       ::= /[0-9]+/
+ 
+ LocationPath ::= RelativeLocationPath | AbsoluteLocationPath
+ AbsoluteLocationPath ::= '/' RelativeLocationPath?
+                        | AbbreviatedAbsoluteLocationPath
+ AbbreviatedAbsoluteLocationPath ::= '//' RelativeLocationPath
+ RelativeLocationPath ::= Step
+                        | RelativeLocationPath '/' Step
+                        | AbbreviatedRelativeLocationPath
+ AbbreviatedRelativeLocationPath ::= RelativeLocationPath '//' Step
+ 
+ Step ::= AxisSpecifier NameTest Predicate* | '.' | '..'
+ AxisSpecifier ::= AxisName '::' | <epsilon>
+ AxisName ::= 'ancestor'
+            | 'ancestor-or-self'
+            | 'child'
+            | 'descendant'
+            | 'descendant-or-self'
+            | 'parent'
+            | 'self'
+            | 'root' NameTest     ::= '*' | Name
+ Predicate    ::= "[" Expr "]" *
+ Name ::= /([^][/=) \t\n]|\\.)+/
+
+=== Builtin Functions ===
+
+The following functions can be used:
+
+{| class='simple-table' border='1'
+! <code>last()</code>
+| the position of the last node in the current context
+|-
+! <code>position()</code>
+| the position of the context node, starting with 1
+|-
+! <code>label()</code>
+| the label of the context node as a string
+|-
+! <code>count(NODESET)</code>
+| the number of nodes in NODESET
+|-
+! <code>regexp(STRING<nowiki>|</nowiki>NODESET)</code>
+| construct a regular expression from STRING or NODESET. The regular expression syntax is the same that is used in lenses, essentially extended POSIX regular expression syntax. If a nodeset is passed in, the resulting regular expression is the union (<code><nowiki>|</nowiki></code>) of interpreting each node's value as a regular expression.
+|-
+! <code>glob(STRING<nowiki>|</nowiki>NODESET)</code>
+| construct a regular exoression from a STRING or NODESET. Interpret the string, or the values of each node in the nodeset, as a glob and produce an equivalent regular expression. For a nodeset, the resulting regular expression is the union (<code><nowiki>|</nowiki></code>) of interpreting each node's value as a glob. The only wildcard characters in globs are <code>*</code> to match any number of characters, and <code>?</code> to match a single character.
+|}

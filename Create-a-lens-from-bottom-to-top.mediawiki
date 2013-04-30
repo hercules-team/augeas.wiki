@@ -1,6 +1,6 @@
 == Introduction ==
 
-This example will show how to create a lens from bottom to top. If your brain is wired so that you prefer a top-down approach, you may also read [[Creating_a_lens_step_by_step]]
+This example will show how to create a lens from bottom to top. If your brain is wired so that you prefer a top-down approach, you may also read [[Creating-a-lens-step-by-step]]
 
 This example will focus on developing a lens for [http://www.debian.org/doc/debian-policy/ch-controlfields.html Debian control file]. This file is used to create Debian package.
 
@@ -78,7 +78,7 @@ Note that:
 
 == The lens squeleton ==
 
-As described [[Creating_a_lens_step_by_step|there]], let's start with an almost empty lens:
+As described [[Creating-a-lens-step-by-step|there]], let's start with an almost empty lens:
 <pre>
 module Debctrl =
   autoload xfm

@@ -112,7 +112,7 @@ Let me explain:
 You could begin by describing how your file is made up generally, and then get into the details as you go, or by first describing all the little primitives of your file, and then build up the various kinds of records on top of them until you describe the whole file.
 
 In this example, I chose the first option since the records are easy to define.
-In this other example, the [[Create_a_lens_from_bottom_to_top|lens is created from bottom to top]]
+In this other example, the [[Create-a-lens-from-bottom-to-top|lens is created from bottom to top]]
 
 == Defining the sub-lenses ==
 

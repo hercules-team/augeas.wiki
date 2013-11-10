@@ -209,5 +209,5 @@ The following functions can be used:
 | construct a regular expression from STRING or NODESET. The regular expression syntax is the same that is used in lenses, essentially extended POSIX regular expression syntax. If a nodeset is passed in, the resulting regular expression is the union (<code><nowiki>|</nowiki></code>) of interpreting each node's value as a regular expression.
 |-
 ! <code>glob(STRING<nowiki>|</nowiki>NODESET)</code>
-| construct a regular exoression from a STRING or NODESET. Interpret the string, or the values of each node in the nodeset, as a glob and produce an equivalent regular expression. For a nodeset, the resulting regular expression is the union (<code><nowiki>|</nowiki></code>) of interpreting each node's value as a glob. The only wildcard characters in globs are <code>*</code> to match any number of characters, and <code>?</code> to match a single character.
+| construct a regular expression from a STRING or NODESET. Interpret the string, or the values of each node in the nodeset, as a glob and produce an equivalent regular expression. For a nodeset, the resulting regular expression is the union (<code><nowiki>|</nowiki></code>) of interpreting each node's value as a glob. The only wildcard characters in globs are <code>*</code> to match any number of characters, and <code>?</code> to match a single character.
 |}

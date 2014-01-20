@@ -3,5 +3,6 @@ This page lists generic modules that can be used to easily write lenses:
 * [http://augeas.net/docs/references/lenses/files/sep-aug.html Sep] : generic separators to build lenses.
 * [http://augeas.net/docs/references/lenses/files/rx-aug.html Rx] : generic regexps to build lenses.
 * [http://augeas.net/docs/references/lenses/files/build-aug.html Build] : generic functions to build lenses.
+* [http://augeas.net/docs/references/lenses/files/quote-aug.html Quote] : automatic quote management using square lenses.
 * [http://augeas.net/docs/references/lenses/files/inifile-aug.html IniFile] : useful primitives for Ini files.
 * ''Add more here''

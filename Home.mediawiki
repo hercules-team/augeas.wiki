@@ -19,6 +19,7 @@
 * [[Dealing with comments]]
 * [[Common patterns]] for lens development
 * [[Generic modules]] to include in new lenses
+* [[Square lenses]]
 * [[Documenting your modules]]
 * [[Debugging tips]]
 * [[Code maintenance]]

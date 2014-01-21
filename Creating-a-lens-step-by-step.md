@@ -104,7 +104,7 @@ let xfm = transform lns filter
 Note that comments are in the form of `(* something *)`.
 
 
-== Development choices ==
+## Development choices
 
 Now there are two main ways to get started with development: 
 * from big to small
@@ -310,7 +310,7 @@ let xfm = transform lns filter
 
 Take some time to re-read it and understand the various parts of it.
 
-= Debug, debug... =
+# Debug, debug...
 
 
 OK, we wrote a lens... but does it compile?

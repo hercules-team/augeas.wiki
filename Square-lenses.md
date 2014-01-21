@@ -14,8 +14,10 @@ where the opening and closing tags must match.
 
 We could write a square lens such as:
 
-    let xml = [ Util.del_str "<"                # start of opening tag
-              . square (key Rx.word)            # LEFT side of square lens matches tag name
-                       (Util.del_str ">" . store Rx.word . Util.del_str "</")  # Get parts of opening and closing tags, along with the text value in BODY
-                       (del Rx.word "DEFAULT")  # RIGHT side of square lens matches closing tag
-              . Util.del_str ">" . Util.eol ]   # end closing tag and add newline
+    let xml = [ Util.del_str "<"                (* start of opening tag                          *)
+              . square (key Rx.word)            (* LEFT side of square lens matches tag name     *)
+                       (Util.del_str ">"        (* BODY:  end of opening tag                     *)
+                        . store Rx.word         (*        get text value                         *)
+                        . Util.del_str "</")    (*        start of closing tag                   *)
+                       (del Rx.word "DEFAULT")  (* RIGHT side of square lens matches closing tag *)
+              . Util.del_str ">" . Util.eol ]   (* end closing tag and add newline               *)

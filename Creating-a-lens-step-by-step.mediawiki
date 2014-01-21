@@ -100,7 +100,7 @@ let filter = incl "/etc/apt/preferences"
                . Util.stdexcl
  
 let xfm = transform lns filter
-``` 
+```
 
 Note that comments are in the form of `(* something *)`.
 

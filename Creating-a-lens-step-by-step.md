@@ -2,17 +2,17 @@ After you've played a bit with Augeas, or even used it with the default lenses i
 
 This page is a HowTo to help you create an Augeas lens. In this example, we will create a lens for the apt/preferences file, which looks like this:
 
-
- Explanation: Backport packages are never prioritary
- Package: *
- Pin: release a=backports
- Pin-Priority: 100
+```
+Explanation: Backport packages are never prioritary
+Package: *
+Pin: release a=backports
+Pin-Priority: 100
  
- Explanation: My packages are the most prioritary
- Package: *
- Pin: release l=Raphink, version=3.0
- Pin-Priority: 700
-
+Explanation: My packages are the most prioritary
+Package: *
+Pin: release l=Raphink, version=3.0
+Pin-Priority: 700
+```
 
 The main specifics of this format are:
 * Comments are not allowed, except in the Explanation fields
@@ -21,7 +21,7 @@ The main specifics of this format are:
 
 
 
-= Writing a test file =
+# Writing a test file
 
 
 Since our goal is to be able to parse an apt/preferences file properly, I suggest we begin with a test file. This test file will be saved as /usr/share/augeas/lenses/tests/test_aptpreferences.aug. This will allow us to do a test-driven development, as soon as our lens will actually compile. 
@@ -81,10 +81,9 @@ tests/test_aptpreferences.aug: error: Loading failed
 
 It doesn't work... which is quite logical, since the AptPreferences module doesn't exist yet! So let's move to the lens development now.
 
-= Writing the lens =
+# Writing the lens
 
-
-== Setting the layout ==
+## Setting the layout
 
 To begin with, let us first set a layout for our lens. The lens file will be saved as /usr/share/augeas/lenses/aptpreferences.aug:
 
@@ -118,7 +117,7 @@ You could begin by describing how your file is made up generally, and then get i
 In this example, I chose the first option since the records are easy to define.
 In this other example, the [[Create-a-lens-from-bottom-to-top|lens is created from bottom to top]]
 
-== Defining the sub-lenses ==
+## Defining the sub-lenses
 
 Since we chose to begin with the big picture, let's think about the whole file. The question is: `What is an apt/preferences file? What is it made of?'. The answer is quite easy: it is made of records and empty lines, any number of times. Alright, let's write that down:
 
@@ -155,7 +154,7 @@ let entries = explanation
             | pin
 ```
 
-=== Simple entries ===
+### Simple entries
 
 Let's define `explanation`:
 
@@ -242,8 +241,7 @@ These are a bit too simple to be declared individually. It's not really necessar
 
 
 
-=== The "Pin" entry ===
-
+### The "Pin" entry
 
 Now that we have defined simple entries, it's time to confront the "Pin" entry, which is a bit harder.
 
@@ -268,7 +266,7 @@ where `Rx.no_spaces` is a definition from the `Rx` (regexps) module, and `Sep.eq
 Note that each `key_value` is a lens inside the `pin` lens, so it will create a new sub-node inside the '''Pin''' node.
 
 
-=== The big picture ===
+### The big picture
 
 Let's see our file now:
 
@@ -344,7 +342,7 @@ Unfortunately, no! But hey, it's OK! I don't know any good program without a few
 So now let's try to understand these errors and fix them!
 
 
-== Refining pin keys ==
+## Refining pin keys
 
 
 The first error has to do with the key in `key_value`, which is not precise enough. One way around is to specify it, since we know the values it could take:
@@ -365,7 +363,7 @@ This way we ensure that the key is one of the specified values.
 
 
 
-== value_to_eol ==
+## value_to_eol
 
 Let's switch to the second error. Augeas tells us that a conffile with 'Explanation: \n' could be split in two ways, using the lenses on lines 15 or 25. Let's look it up!
 
@@ -398,7 +396,7 @@ Note that `.` is the same as `[^\n]`. In this new regexp, we accept either any s
 
 
 
-== pin_key spaces ==
+## pin_key spaces
 
 If we run the parser again, we get a new error:
 
@@ -462,7 +460,7 @@ let record = [ seq "record" . entries+ . eol ]
 
 Now the lens compiles without an error. It's time to test it!
 
-== The debugged lens ==
+## The debugged lens
 
 ```augeas
 (* Apt/preferences module for Augeas          *)
@@ -507,7 +505,7 @@ let filter = incl "/etc/apt/preferences"
 let xfm = transform lns filter
 ```
 
-= Testing the lens =
+# Testing the lens
 
 Now is the time to run our test!
 
@@ -554,7 +552,7 @@ $ augparse tests/test_aptpreferences.aug
 It also works!
 
 
-= To infinity and beyond! =
+# To infinity and beyond!
 
 This lens is far from being perfect. It is merely a suggestion of how to parse and represent this configuration file. 
 

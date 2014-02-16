@@ -1,10 +1,10 @@
 == Augeas ==
 
-Augeas is part of debian since "lenny" (which will probably ship with version 0.2.2). It is part also part of Ubuntu since "intrepid" (which comes with 0.3.0).
+Augeas is part of Debian since "lenny" (5.0, which shipped with augeas 0.2.2). It is part also part of Ubuntu since "intrepid" (which comes with 0.3.0).
 
-The debian maintainers usually upload new packages to debian "unstable" quite soon after new versions of augeas get published.
+The Debian maintainers usually upload new packages to Debian "unstable" quite soon after new versions of augeas get published.
 
-As augeas doesn't depend on loads of other libraries, it is quite straightforward to backport recent augeas versions to lenny, intrepid, as well as older debian & derivatives. This is how to do that:
+As augeas doesn't depend on loads of other libraries, it is quite straightforward to backport recent augeas versions to lenny, intrepid, as well as older Debian & derivatives. This is how to do that:
 
 First install the tools needed to build augeas & deb packages:
  sudo apt-get install devscripts debhelper autotools-dev libreadline5-dev chrpath quilt fakeroot
@@ -19,4 +19,4 @@ http://ftp.debian.org/debian/pool/main/a/augeas/ and choose the version you want
 
 === Perl, Python and Ruby ===
 
-[http://packages.debian.org/sid/libconfig-augeas-perl Perl], [http://packages.debian.org/sid/python-augeas Python] and [http://packages.debian.org/sid/libaugeas-ruby Ruby] bindings are already of Debian. You can currently only find them in Debian squeeze (testing) and sid (unstable). They can easily be backported following the same method.
+[http://packages.debian.org/libconfig-augeas-perl Perl], [http://packages.debian.org/python-augeas Python] and [http://packages.debian.org/ruby-augeas Ruby] bindings are already part of Debian. You can find them in Debian stable releases since "squeeze" (6.0). They can easily be backported following the same method.

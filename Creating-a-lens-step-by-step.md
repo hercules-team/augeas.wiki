@@ -26,7 +26,7 @@ The main specifics of this format are:
 
 Since our goal is to be able to parse an apt/preferences file properly, I suggest we begin with a test file. This test file will be saved as /usr/share/augeas/lenses/tests/test_aptpreferences.aug. This will allow us to do a test-driven development, as soon as our lens will actually compile. 
 
-An Augeas test file is an Augeas module which uses an existing lens to test it against a given configuration string. The [http://augeas.net/docs/language.html#unit-tests Language Overview] explains how unit tests work.
+An Augeas test file is an Augeas module which uses an existing lens to test it against a given configuration string. The [Language Overview](http://augeas.net/docs/language.html#unit-tests) explains how unit tests work.
 
 In our case, it could look like this:
 
@@ -115,7 +115,7 @@ Let me explain:
 You could begin by describing how your file is made up generally, and then get into the details as you go, or by first describing all the little primitives of your file, and then build up the various kinds of records on top of them until you describe the whole file.
 
 In this example, I chose the first option since the records are easy to define.
-In this other example, the [[Create-a-lens-from-bottom-to-top|lens is created from bottom to top]]
+In this other example, the [[lens is created from bottom to top|Create-a-lens-from-bottom-to-top]].
 
 ## Defining the sub-lenses
 
@@ -509,7 +509,7 @@ let xfm = transform lns filter
 
 Now is the time to run our test!
 
-``shell
+```shell
 $ augparse tests/test_aptpreferences.aug
 Test run encountered exception:
 tests/test_aptpreferences.aug:14.9-.36:exception: Short iteration

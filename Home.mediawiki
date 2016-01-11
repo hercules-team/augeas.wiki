@@ -23,6 +23,7 @@
 * [[Documenting your modules]]
 * [[Debugging tips]]
 * [[Code maintenance]]
+* [[List of frequent errors]]
 
 == OS Integration ==
 * [https://wiki.ubuntu.com/UbuntuCentralizedServiceAdministrator/Augeas Lenses work on Ubuntu]

@@ -258,7 +258,7 @@ let pin = [ key "Pin" . colon . value_to_spc . Sep.space . key_value+ . eol ]
 
 ```augeas
  let value_to_spc = store Rx.no_spaces
- let key_value    = [ key /[^= \t\n]+/ . Sep.equal . value_to_spc ]
+ let key_value    = [ key /[^= \/\t\n]+/ . Sep.equal . value_to_spc ]
 ```
 
 where `Rx.no_spaces` is a definition from the `Rx` (regexps) module, and `Sep.equal` is taken from the `Sep` module.

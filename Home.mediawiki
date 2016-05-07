@@ -29,15 +29,3 @@
 * [https://wiki.ubuntu.com/UbuntuCentralizedServiceAdministrator/Augeas Lenses work on Ubuntu]
 * [[Augeas on Debian]]
 * [[Augeas on Solaris]]
-
-
-== Work in progress ==
-
-
-== MediaWiki help ==
-
-Consult the [http://meta.wikipedia.org/wiki/MediaWiki_User%27s_Guide User's Guide] for information on using the wiki software.
-
-* [http://www.mediawiki.org/wiki/Help:Configuration_settings Configuration settings list]
-* [http://www.mediawiki.org/wiki/Help:FAQ MediaWiki FAQ]
-* [http://mail.wikipedia.org/mailman/listinfo/mediawiki-announce MediaWiki release mailing list]

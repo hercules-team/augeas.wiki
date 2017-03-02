@@ -219,7 +219,7 @@ It's easier to read, isn't it? If we move on to the next field, we'll get:
 let package = [ key "Package" . colon . value_to_eol . eol ]
 ```
 
-Wait a minute, this is quite the same! This is were functions can make our lives easier. We will write a `simple_entry` function as follows:
+Wait a minute, this is quite the same! This is where functions can make our lives easier. We will write a `simple_entry` function as follows:
 
 ```augeas
 let simple_entry (kw:string) = [ key kw . colon . value_to_eol . eol ]
